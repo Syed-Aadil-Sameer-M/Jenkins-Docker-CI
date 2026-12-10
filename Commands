@@ -13,3 +13,30 @@ python command not found fx
 Delete the image and pull from the Registry
 ------------------------------------------------------------------
 docker pull localhost:5000/anil-demo-app:1
+
+
+Create project folder and open in VS Code:
+
+Step 1 : Start and verify local Docker registry
+- docker run -d -p 5000:5000 --restart=always --name local-registry registry:2 # starts local
+registry container
+------open browser http://localhost:5000/v2/_catalog -------
+// Shows {"repositories":[]}
+
+Step 2 : Verify local Python path (Windows)
+- python --version # checks installed Python version
+- where.exe python # gets exact local path for Stage 2 in Jenkinsfile
+
+Step 3 : Configure Jenkins Pipeline
+- New Item -> Name: devops -> Select: Pipeline -> OK
+- Build Triggers -> Check: GitHub hook trigger for GITScm polling
+- Pipeline -> Definition: Pipeline script from SCM -> SCM: Git
+- Repository URL: https://github.com/SyedAadilSameerM/Jenkins-Docker-CI
+- Branch Specifier: */main -> Apply -> Save -> Build Now
+
+Step 4 : Verify pushed tags and pull images
+------open browser http://localhost:5000/v2/summ-app/tags/list -------
+// Shows {"name":"summ-app","tags":["latest","4","3"]}
+- docker pull localhost:5000/summ-app:3 # pulls image tag 3 from local registry
+- Delete build #4 in Jenkins UI -> Pipeline Overview
+- docker pull localhost:5000/summ-app:4 # confirms tag 4 still pulls from registry
